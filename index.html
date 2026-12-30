@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>The iNFinityC World</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+            background: #151a33;
+            color: #f3efff;
+            font: 16px/1.5 'Fredoka', sans-serif
+        }
+
+        canvas {
+            display: block;
+            touch-action: none
+        }
+
+        button,
+        a.b {
+            font: 600 15px 'Fredoka', sans-serif;
+            background: #ffb454;
+            color: #1b1630;
+            border: 0;
+            padding: 11px 16px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 4px
+        }
+
+        .box {
+            background: #171b35dd;
+            border: 2px solid #7be0d055;
+            padding: 12px 16px
+        }
+
+        .ui {
+            position: fixed
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        #intro,
+        #panel {
+            inset: 0;
+            display: grid;
+            place-content: center;
+            justify-items: center;
+            text-align: center;
+            padding: 24px;
+            z-index: 3
+        }
+
+        #intro {
+            background: linear-gradient(#151a33ee, #151a3344)
+        }
+
+        h1 {
+            font-size: clamp(28px, 6vw, 60px);
+            max-width: 14em;
+            margin: 0 0 8px
+        }
+
+        #panel .box {
+            max-width: 460px;
+            max-height: 80vh;
+            overflow: auto
+        }
+
+        #top {
+            top: env(safe-area-inset-top, 0);
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 10px
+        }
+
+        #bar {
+            left: 0;
+            bottom: 0;
+            height: 5px;
+            background: #7be0d0
+        }
+
+        #act {
+            left: 50%;
+            bottom: 170px;
+            transform: translateX(-50%);
+            white-space: nowrap
+        }
+
+        #joy {
+            left: 20px;
+            bottom: 30px;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: #171b3599;
+            touch-action: none
+        }
+
+        #knob {
+            position: absolute;
+            left: 33px;
+            top: 33px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #7be0d0;
+            pointer-events: none
+        }
+
+        #jump {
+            right: 20px;
+            bottom: 50px
+        }
+
+        @media(pointer:fine) {
+
+            #joy,
+            #jump {
+                display: none
+            }
+        }
+
+        body {
+            user-select: none;
+            -webkit-user-select: none
+        }
+
+        button,
+        a.b {
+            min-height: 46px;
+            touch-action: manipulation
+        }
+
+        #toast {
+            top: 92px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: max-content;
+            max-width: 88vw;
+            z-index: 2
+        }
+
+        #joy {
+            bottom: calc(24px + env(safe-area-inset-bottom, 0px))
+        }
+
+        #jump {
+            bottom: calc(46px + env(safe-area-inset-bottom, 0px))
+        }
+
+        #act {
+            bottom: calc(160px + env(safe-area-inset-bottom, 0px))
+        }
+
+        button,
+        a.b {
+            background: linear-gradient(#ffe08a, #ff9f43);
+            border: 2px solid #fff1c4;
+            border-radius: 12px;
+            box-shadow: 0 6px 0 #9a4f1d, 0 10px 16px #0007;
+            text-shadow: 0 1px 0 #fff6;
+            margin: 5px 5px 9px;
+            transition: transform .08s, box-shadow .08s
+        }
+
+        button:hover,
+        a.b:hover {
+            filter: brightness(1.08)
+        }
+
+        button:active,
+        a.b:active {
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 #9a4f1d, 0 3px 6px #0007
+        }
+
+        button:focus-visible,
+        a.b:focus-visible {
+            outline: 3px solid #7be0d0;
+            outline-offset: 3px
+        }
+
+        #act {
+            background: linear-gradient(#a8fff0, #35c3ae);
+            border-color: #e2fffa;
+            box-shadow: 0 7px 0 #146b60, 0 0 24px #7be0d099;
+            font-size: 18px;
+            padding: 14px 24px
+        }
+
+        #act:active {
+            transform: translate(-50%, 5px);
+            box-shadow: 0 2px 0 #146b60
+        }
+
+        #jump {
+            width: 78px;
+            height: 78px;
+            border-radius: 50%
+        }
+
+        .box {
+            border-radius: 16px;
+            box-shadow: 0 8px 0 #0b0d1d99, 0 14px 30px #0008
+        }
+
+        #joy,
+        #jump {
+            display: none
+        }
+
+        #act {
+            bottom: calc(36px + env(safe-area-inset-bottom, 0px))
+        }
+
+        #warp {
+            inset: 0;
+            background: #000;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 2
+        }
+
+        #act {
+            bottom: calc(36px + env(safe-area-inset-bottom, 0px))
+        }
+
+        #intro {
+            place-content: end center;
+            background: linear-gradient(transparent 45%, #151a33f2 85%)
+        }
+
+        #intro h1 {
+            font-size: clamp(22px, 4vw, 40px)
+        }
+    </style>
+</head>
+
+<body>
+    <div id="intro" class="ui">
+        <h1>Every world starts with an idea.</h1>
+        <p>Welcome to my world. I’m iNFinityC.</p><button id="go" disabled>Building the world…</button>
+    </div>
+    <div id="hud" hidden>
+        <div id="top" class="ui">
+            <div class="box"><b>iNFinityC</b><br><span id="loc"></span></div>
+            <div><button id="snd">Sound off</button><button id="pause">Menu</button></div>
+        </div>
+        <div id="toast" class="ui box" hidden></div>
+        <div id="warp" class="ui"></div>
+        <div id="bar" class="ui"></div><button id="act" class="ui" hidden></button>
+        <div id="joy" class="ui">
+            <div id="knob"></div>
+        </div><button id="jump" class="ui">Jump</button>
+    </div>
+    <div id="panel" class="ui" hidden>
+        <div class="box">
+            <h2 id="pt"></h2>
+            <p id="pb"></p>
+            <div id="pl"></div><button id="close">Back to exploring</button>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
+    <script>
+            (async () => {
+                await Promise.race([document.fonts.load('700 40px Fredoka'), new Promise(r => setTimeout(r, 2000))]).catch(() => { });
+                const $ = id => document.getElementById(id), V = (c) => new THREE.MeshLambertMaterial({ color: c }), touch = matchMedia('(pointer:coarse)').matches;
+                let R; try { R = new THREE.WebGLRenderer({ antialias: !touch }) } catch (e) { $('intro').innerHTML = '<h1>This world needs WebGL.</h1><a class="b" href="https://wa.me/94724090644">WhatsApp iNFinityC</a>'; throw e }
+                R.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.25 : 2)); R.shadowMap.enabled = !touch; document.body.prepend(R.domElement);
+                const S = new THREE.Scene, C = new THREE.PerspectiveCamera(55, 1, .1, 300); S.fog = new THREE.Fog(0, 30, touch ? 85 : 110); S.background = new THREE.Color;
+                const hemi = new THREE.HemisphereLight(0xcfe4ff, 0x4a3d5c, .75), sun = new THREE.DirectionalLight(0xfff0cc, .8); S.add(hemi, sun, sun.target);
+                sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 }); sun.shadow.mapSize.set(1024, 1024);
+                function size() { R.setSize(innerWidth, innerHeight); C.aspect = innerWidth / innerHeight; C.fov = C.aspect < 1 ? 72 : 55; C.updateProjectionMatrix() } onresize = size; size();
+                // ===== EDIT YOUR DETAILS HERE =====
+                // Put pictures in an "images" folder next to index.html. Add url:'https://...' when a site is online.
+                const PROJECTS = [
+                    { name: 'Books Corner', img: 'images/bookscorner.png', url: 'https://bookscorner.lk', desc: 'An educational e-commerce experience focused on children’s learning products, books, stationery and educational packages.' },
+                    { name: 'MICOOMS', img: 'images/micoportal.png', url: '', desc: 'A business operations and inventory management system that organizes stock, orders, workers and business workflows.' },
+                    { name: 'New Year Countdown', img: 'images/countdown.png', url: '', desc: 'An interactive countdown with cinematic transitions, fireworks and celebratory animations.' },
+                    { name: 'Rock Paper Scissors', img: 'images/rps.png', url: '', desc: 'A rock paper scissors game I built.' },
+                    { name: 'Monopoly', img: 'images/monopoly.png', url: '', desc: 'A Monopoly game I built.' },
+                    { name: 'TechWise', img: 'images/techwise.png', url: '', desc: 'The TechWise website I built.' },
+                    { name: 'Digital Vesak Thorana', img: 'images/vesak.png', url: '', desc: 'A digital Vesak thorana I built.' }];
+                const BANNERS = [
+                    { z: -38, side: -1, title: 'What I love', lines: ['Creative websites', '3D and motion design', 'Business apps'], btn: 'Read more' },
+                    { z: -54, side: 1, project: 3, btn: 'Play rock paper scissors', game: 'rps' },
+                    { z: -74, side: -1, project: 4, btn: 'Roll the dice', game: 'dice' },
+                    { z: -84, side: 1, project: 6, btn: 'See Vesak Thorana' },
+                    { z: -96, side: -1, project: 0, btn: 'See Books Corner' },
+                    { z: -108, side: 1, project: 1, btn: 'See MICOMATE' },
+                    { z: -120, side: -1, project: 2, btn: 'See Countdown' },
+                    { z: -146, side: 1, project: 5, btn: 'See TechWise' },
+                    { z: -162, side: -1, title: 'My skills', lines: ['JavaScript · HTML · CSS', 'Three.js · GSAP', 'Supabase · UI'], btn: 'Read more' },
+                    { z: -214, side: 1, title: 'Let’s talk', lines: ['Every great idea starts', 'with a conversation'], btn: 'Contact me', url: 'https://wa.me/94724090644' }];
+                const got = new Set, AWARDS = ['First steps', 'Friendly hello', 'Forest explorer', 'Game winner', 'Dice roller', 'Village visitor', 'Cart rider', 'Mountain climber', 'Journey complete', 'Black hole traveler', 'Horse rider'];
+                function unlock(a) { if (got.has(a)) return; got.add(a); const t = $('toast'); t.textContent = 'Achievement unlocked: ' + a + ' (' + got.size + '/' + AWARDS.length + ')'; t.hidden = false; clearTimeout(t.t); t.t = setTimeout(() => t.hidden = true, 2600) }
+                let coding = true, mounted = false, ride = false, wave = 0, suck = 0; const taps = [];
+                const px = z => 6 * Math.sin(z / 30), py = z => 10 * THREE.MathUtils.smoothstep(-z, 135, 170);
+                const rnd = (a, b) => { const n = Math.sin(a * 12.99 + b * 78.23) * 43758.5; return n - Math.floor(n) };
+                function h(x, z) {
+                    const cx = Math.round(x / 2) * 2, cz = Math.round(z / 2) * 2;
+                    if (Math.abs(cz + 28) <= 3) return Math.abs(cx - px(-28)) <= 3 ? 0 : -1.6;
+                    const d = Math.max(0, Math.abs(cx - px(cz)) - 13);
+                    return Math.round((py(cz) + d * .4 * (1 + Math.sin(cx * .17) + Math.cos(cz * .13)) * .7) * 2) / 2
+                }
+                const cube = new THREE.BoxGeometry(1, 1, 1), o = new THREE.Object3D, col = new THREE.Color, solids = [];
+                function inst(list, shadow) { const m = new THREE.InstancedMesh(cube, V(0xffffff), list.length); list.forEach(([x, y, z, w, t, d, c], i) => { o.position.set(x, y, z); o.scale.set(w, t, d); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, col.set(c)) }); m.receiveShadow = true; m.castShadow = !!shadow; m.frustumCulled = false; S.add(m) }
+                const ground = [], deco = [];
+                for (let x = -44; x <= 44; x += 2)for (let z = 30; z >= -270; z -= 2) {
+                    const bridge = Math.abs(z + 28) <= 3 && Math.abs(x - px(-28)) <= 3, y = h(x, z), r = rnd(x, z), path = Math.abs(x - px(z)) < 2;
+                    ground.push([x, y - 8, z, 2, 16, 2, bridge ? '#8a5a3b' : path ? (r > .5 ? '#c7a578' : '#b89568') : y > 14 ? '#dfe6f5' : y < 0 ? '#3b4a63' : ['#4f9a63', '#5aa869', '#478c60', '#68ad62'][r * 4 | 0]]);
+                    if (!path && !bridge && y >= 0 && r > .82) deco.push([x + r - .9, y + .2, z, .25, .4, .25, ['#ffd166', '#ff8fab', '#b8a1ff', '#3f7d4f'][rnd(z, x) * 4 | 0]])
+                }
+                for (let i = 0; i < 520; i++) {
+                    const z = 25 - rnd(i, 1) * 285, x = (rnd(i, 2) - .5) * 84, forest = z < -35 && z > -80;
+                    if (Math.abs(x - px(z)) < (forest ? 5 : 14) || Math.abs(z + 28) < 6 || (!forest && i % 3) || (touch && i % 5 == 4) || BANNERS.some(b => Math.abs(z - b.z - 3) < 9 && (x - px(z)) * b.side > 0)) continue;
+                    const y = h(x, z), t = 2 + rnd(i, 3) * 3, pine = i % 2, c = pine ? '#2f6f62' : i % 5 ? '#3f8f55' : '#c46f9d'; solids.push([x, z, .8]);
+                    deco.push([x, y + t / 2, z, .7, t, .7, '#6b4532']);
+                    for (let k = 0; k < 3; k++) { const w = pine ? 3.2 - k : k == 1 ? 3.4 : 2.4; deco.push([x, y + t + k * .9, z, w, .9, w, c]) }
+                }
+                inst(ground); inst(deco, true);
+                const water = new THREE.Mesh(new THREE.PlaneGeometry(90, 8, 90, 8), new THREE.MeshPhongMaterial({ color: 0x46b8d8, transparent: true, opacity: .82, shininess: 90 })); water.rotation.x = -Math.PI / 2; water.position.set(0, -.7, -28); S.add(water);
+                function block(x, y, z, w, t, d, c, p = S) { const m = new THREE.Mesh(cube, V(c)); m.scale.set(w, t, d); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m }
+                function label(text, x, y, z) { const c = document.createElement('canvas'); c.width = 512; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#171b35'; g.fillRect(0, 0, 512, 96); g.fillStyle = '#ffd8a0'; g.font = '600 40px Fredoka,sans-serif'; g.textAlign = 'center'; g.fillText(text, 256, 62, 490); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) })); s.scale.set(6, 1.1, 1); s.position.set(x, y, z); S.add(s); return s }
+                const spots = [], spin = [];
+                function spot(z, side, name, body, url, urlText) { const x = px(z) + side * 7, y = py(z); spots.push({ x, z, name, body, url, urlText, img: (PROJECTS.find(q => q.name == name) || {}).img }); label(name, x, y + 7, z); return [x, y, z] }
+                function house(p, wall, roof, kind) {
+                    const [x, y, z] = p; solids.push([x, z, 2.8]); block(x, y + 1.8, z, 4, 3.6, 4, wall); block(x, y + 1, z + 2.05, 1.2, 2, .2, '#2a1f3d'); block(x - 1.3, y + 2.2, z + 2.05, .8, .8, .15, '#ffd166'); block(x + 1.3, y + 2.2, z + 2.05, .8, .8, .15, '#ffd166');
+                    if (kind == 0) for (let i = 0; i < 3; i++)block(x, y + 3.9 + i * .6, z, 4.8 - i * 1.5, .6, 4.8, roof);
+                    if (kind == 1) { block(x, y + 3.8, z, 4.6, .4, 4.6, roof);['#ff8fab', '#ffd166', '#7be0d0'].forEach((c, i) => block(x - 1 + i, y + 4.6 + i * .1, z, .7, 1.2 + i * .2, 2, c)) }
+                    if (kind == 2) { block(x - 1, y + 4.6, z, 1.8, 2, 3, roof); block(x + 1, y + 4.1, z, 1.8, 1, 3, '#7be0d0') }
+                    if (kind == 3) { block(x, y + 4.4, z, 2.4, 1.6, 2.4, roof); spin.push(block(x, y + 6, z, .9, .9, .9, '#ffd166')) }
+                }
+                {
+                    const z = -10, x = px(z), y = py(z), g = new THREE.Group; g.position.set(x, y, z); S.add(g);
+                    [-4.6, 4.6].forEach(i => { solids.push([x + i, z, 1]); block(i, .5, 0, 2.2, 1, 2.2, '#4a4670', g); block(i, 4.3, 0, 1.6, 7, 1.6, '#7a74a8', g); block(i, 8.2, 0, 2.1, .8, 2.1, '#e0a24a', g); block(i, 9.1, 0, .9, .9, .9, '#7be0d0', g).material.emissive.set('#2f8f82') });
+                    block(0, 7.1, 0, 8, .5, 1, '#e0a24a', g); block(0, 12.7, 1.15, 13.4, .5, .6, '#e0a24a', g);
+                    const c = document.createElement('canvas'); c.width = 1024; c.height = 394; const k = c.getContext('2d'); k.fillStyle = '#1d1745'; k.fillRect(0, 0, 1024, 394); k.strokeStyle = '#ffb454'; k.lineWidth = 18; k.strokeRect(14, 14, 996, 366); k.textAlign = 'center'; k.fillStyle = '#ffe08a'; k.font = 'bold 104px Fredoka,sans-serif'; k.fillText('WORLD OF INFINITY', 512, 180, 950); k.fillStyle = '#7be0d0'; k.font = 'bold 88px Fredoka,sans-serif'; k.fillText('E = mc²', 512, 312);
+                    const m = new THREE.Mesh(new THREE.PlaneGeometry(13, 5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) })); m.position.set(0, 9.9, 1.15); g.add(m);
+                    spots.push({ x, z: z + 4, name: 'World of Infinity', btn: 'Say hello', game: 'wave' }); m.userData = spots[spots.length - 1]; taps.push(m)
+                }
+                for (let z = -40; z > -80; z -= 8) { const x = px(z) + (z % 16 ? 3.6 : -3.6); spin.push(block(x, 1.2, z, .5, .5, .5, '#7be0d0')) }
+                spot(-62, -1, 'A hidden discovery', 'You found the forest shrine. Curiosity is how every one of these worlds begins.'); block(px(-62) - 7, 1, -62, 1, 2, 1, '#b8a1ff');
+                house(spot(-90, -1, 'Discover my story', 'Hi, I’m iNFinityC. I’m a creative developer who loves building digital experiences that combine technology, imagination and thoughtful design. I enjoy exploring new technologies, experimenting with interactive ideas and turning concepts into functional products.'), '#d9c7a3', '#b5523f', 0);
+                house(spot(-102, 1, PROJECTS[0].name, PROJECTS[0].desc, PROJECTS[0].url, 'Visit project'), '#f2dfc0', '#4667a8', 1);
+                house(spot(-114, -1, PROJECTS[1].name, PROJECTS[1].desc, PROJECTS[1].url, 'Visit project'), '#8d93b8', '#3b3f66', 2);
+                house(spot(-126, 1, PROJECTS[2].name, PROJECTS[2].desc, PROJECTS[2].url, 'Visit project'), '#5b4a8a', '#e0699b', 3);
+                const ob = spot(-180, -1, 'Skills observatory', 'JavaScript, HTML, CSS, Three.js, GSAP, Supabase, UI engineering and creative development.'); house(ob, '#e8ecff', '#6f7bd1', 3);
+                ['JavaScript', 'HTML', 'CSS', 'Three.js', 'GSAP', 'Supabase', 'UI Engineering', 'Creative Dev'].forEach((n, i) => { const z = -166 - i * 4, x = px(z) + (i % 2 ? 5 : -4.5) + (i % 2 ? 0 : -1); spin.push(block(x, 13, z, 1, 1, 1, `hsl(${i * 45},75%,68%)`)); label(n, x, 14.6, z) });
+                const end = spot(-232, 1, 'Start a conversation', 'Every great idea starts with a conversation.', 'https://wa.me/94724090644', 'Contact me on WhatsApp');
+                const [ex, ey, ez] = end; solids.push([ex - 3, ez, 1], [ex + 3, ez, 1]); block(ex - 3, ey + 3, ez, 1.2, 6, 1.2, '#39355f'); block(ex + 3, ey + 3, ez, 1.2, 6, 1.2, '#39355f'); block(ex, ey + 6, ez, 7.2, 1, 1.2, '#39355f'); const portal = block(ex, ey + 2.8, ez, 4.8, 5.4, .2, '#7be0d0'); portal.material.transparent = true;
+                BANNERS.forEach(d => {
+                    const pr = PROJECTS[d.project], title = pr ? pr.name : d.title, c = document.createElement('canvas'); c.width = 768; c.height = 576; const g = c.getContext('2d'), tex = new THREE.CanvasTexture(c); if (pr && pr.url) d.btn = 'Visit project';
+                    const draw = im => {
+                        const box = (x, y, w, t, r, f) => { g.fillStyle = f; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + t, r); g.arcTo(x + w, y + t, x, y + t, r); g.arcTo(x, y + t, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill() }, grad = (y, t, a, b) => { const q = g.createLinearGradient(0, y, 0, y + t); q.addColorStop(0, a); q.addColorStop(1, b); return q };
+                        box(0, 0, 768, 576, 0, grad(0, 576, '#4a3a8c', '#161338')); g.fillStyle = '#fff8'; for (let i = 0; i < 40; i++)g.fillRect(i * 197 % 740 + 14, i * 331 % 550 + 12, 4, 4); g.strokeStyle = '#7be0d0'; g.lineWidth = 6; g.strokeRect(18, 18, 732, 540);
+                        box(60, 42, 648, 108, 28, '#9a4f1d'); box(60, 32, 648, 108, 28, grad(32, 108, '#ffe08a', '#ff9f43')); g.textAlign = 'center'; g.fillStyle = '#2a1640'; g.font = 'bold 66px Fredoka,sans-serif'; g.fillText(title, 384, 109, 610);
+                        g.fillStyle = '#fff'; g.font = 'bold 48px Fredoka,sans-serif'; if (im) g.drawImage(im, 126, 164, 516, 290); else (pr ? ['My project', 'Picture coming soon'] : d.lines).forEach((t, i) => g.fillText(t, 384, 245 + i * 78, 660));
+                        box(164, 482, 440, 70, 35, '#146b60'); box(164, 472, 440, 70, 35, grad(472, 70, '#a8fff0', '#35c3ae')); g.fillStyle = '#08332d'; g.font = 'bold 36px Fredoka,sans-serif'; g.fillText(d.btn, 384, 520, 400); tex.needsUpdate = true
+                    }; draw();
+                    if (pr && location.protocol != 'file:') { const im = new Image; im.onload = () => draw(im); im.src = pr.img }
+                    const x = px(d.z) + d.side * 5, b = new THREE.Group; b.position.set(x, py(d.z), d.z); b.rotation.y = -d.side * .25; S.add(b);
+                    const m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 4.8), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })); m.position.y = 4; b.add(m);
+                    [1.45, 6.55].forEach(y => block(0, y, 0, 7, .3, .45, '#e0a24a', b)); block(0, 6.95, 0, 5, .45, .6, '#8c4a6b', b);
+                    [-3.35, 3.35].forEach(i => block(i, 6.95, 0, .55, .55, .55, '#ffd166', b).material.emissive.set('#c98a20'));
+                    [-3.35, 3.35].forEach(i => { block(i, 3.2, 0, .3, 7, .3, '#6b4532', b); solids.push([x + i * .97, d.z + i * d.side * .25, .4]) });
+                    spots.push({ x: px(d.z + 4), z: d.z + 4, name: title, btn: d.btn, game: d.game, body: pr ? pr.desc : d.lines.join('. ') + '.', url: pr ? pr.url : d.url, urlText: pr ? 'Visit project' : 'WhatsApp', img: pr && pr.img }); m.userData = spots[spots.length - 1]; taps.push(m)
+                });
+                spots.push({ x: px(-133), z: -133, name: 'Rail station', btn: 'Ride the rail cart', game: 'cart' });
+                const rails = []; for (let z = -134; z >= -207; z--) { const x = px(z), y = h(x, z); rails.push([x, y + .05, z, 1.8, .1, .35, '#6b4532'], [x - .6, y + .15, z, .14, .14, 1.15, '#c9cfe0'], [x + .6, y + .15, z, .14, .14, 1.15, '#c9cfe0']) } inst(rails);
+                const cart = new THREE.Group; S.add(cart); block(0, .55, 0, 1.7, .2, 2, '#7d4a35', cart);[[-.85, 0, .15, 2], [.85, 0, .15, 2], [0, -1, 1.7, .15], [0, 1, 1.7, .15]].forEach(([x, z, w, d]) => block(x, .95, z, w, .7, d, '#a86b45', cart));
+                const park = () => cart.position.set(px(-134), h(px(-134), -134), -134); park();
+                const dog = new THREE.Group; S.add(dog); block(0, .55, 0, .5, .45, .9, '#d99a55', dog); block(0, .95, -.5, .5, .45, .45, '#e8b06a', dog); block(0, .87, -.8, .25, .2, .2, '#3a2618', dog);[-.18, .18].forEach(x => block(x, 1.27, -.45, .14, .22, .12, '#7a4a28', dog));
+                const tail = block(0, .85, .55, .12, .12, .4, '#e8b06a', dog), paws = [[-.17, -.3], [.17, -.3], [-.17, .3], [.17, .3]].map(([x, z]) => block(x, .18, z, .16, .36, .16, '#b97c40', dog));
+                const hole = new THREE.Group; hole.position.set(px(-252), py(-252) + 4, -252); S.add(hole); hole.add(new THREE.Mesh(new THREE.SphereGeometry(2.4, 24, 18), new THREE.MeshBasicMaterial({ color: 0 })));
+                const rings = ['#fff1c4', '#ff9f43', '#d65db1', '#6c5ce7'].map((c, i) => { const r = new THREE.Mesh(new THREE.TorusGeometry(2.8 + i * .8, .28 - i * .04, 6, 10 + i * 3), new THREE.MeshBasicMaterial({ color: c, fog: false })); hole.add(r); return r });
+                const zoo = [], beast = parts => { const g = new THREE.Group; S.add(g); parts.forEach(a => block(...a, g)); return g };
+                function wander(g, z, side, off, speed, hop) { const x = px(z) + side * off; zoo.push(() => { const a = T * speed + z, ax = x + Math.cos(a) * 1.3, az = z + Math.sin(a) * 1.3; g.position.set(ax, h(ax, az) + Math.abs(Math.sin(T * 6 + z)) * hop, az); g.rotation.y = Math.atan2(Math.sin(a), -Math.cos(a)) }) }
+                [-4, -22, -44, -100, -132, -224].forEach((z, i) => wander(beast([[0, .8, 0, .9, .8, 1.3, '#fff6e8'], [0, 1.15, -.8, .55, .55, .5, '#4a3b4f'], ...[[-.3, -.4], [.3, -.4], [-.3, .4], [.3, .4]].map(([a, b]) => [a, .25, b, .2, .5, .2, '#4a3b4f'])]), z, i % 2 ? 1 : -1, 8, .3, 0));
+                [0, -16, -34, -46, -58, -68, -78, -200].forEach((z, i) => wander(beast([[0, .35, 0, .45, .45, .65, i % 2 ? '#f4f0ff' : '#c89a72'], [0, .68, -.3, .38, .38, .38, i % 2 ? '#f4f0ff' : '#c89a72'], [-.1, 1.05, -.25, .1, .4, .08, '#ff9fb8'], [.1, 1.05, -.25, .1, .4, .08, '#ff9fb8']]), z, i % 2 ? -1 : 1, 4.5, .7, .5));
+                for (let i = 0; i < 4; i++) { const d = beast([[0, 0, 0, .6, .4, .8, '#ffe066'], [0, .38, -.35, .35, .35, .35, '#ffe066'], [0, .33, -.6, .2, .1, .2, '#ff8c42']]); zoo.push(() => { const a = T * .4 + i * 1.6; d.position.set(px(-28) + 8 + i * 3 + Math.sin(a) * 3, -.5, -28 + Math.cos(a) * 1.5); d.rotation.y = Math.atan2(-Math.cos(a) * 3, Math.sin(a) * 1.5) }) }
+                for (let i = 0; i < (touch ? 14 : 26); i++) {
+                    const fly = i % 3 == 0, c = fly ? '#2b2b44' : ['#ff8fab', '#ffd166', '#7be0d0', '#b8a1ff'][i % 4], g = beast(fly ? [[0, 0, 0, .25, .2, .7, c]] : [[0, 0, 0, .06, .06, .25, '#222']]), w = [-1, 1].map(q => block(q * (fly ? .55 : .18), 0, 0, fly ? .9 : .3, .04, fly ? .35 : .28, c, g)), z = -i * (touch ? 17 : 9.5);
+                    zoo.push(() => { const a = T * (fly ? .4 : 1.1) + i, r = fly ? 9 : 2.5, x = px(z) + (i % 2 ? 4 : -4) + Math.cos(a) * r; g.position.set(x, py(z) + (fly ? 14 : 2) + Math.sin(T * 2 + i) * .5, z + Math.sin(a) * r); g.rotation.y = -a + Math.PI; w.forEach((m, j) => m.rotation.z = (j ? 1 : -1) * Math.sin(T * (fly ? 7 : 18)) * .7) })
+                }
+                const floor = block(0, -4, -120, 240, 1, 420, '#3c7a52'); floor.castShadow = false;
+                for (let i = 0; i < 30; i++) { const x = (i % 2 ? 1 : -1) * (60 + rnd(i, 11) * 22), z = 25 - i * 10, t = 18 + rnd(i, 12) * 22;[[t, t * .8, '#5f679e', 0], [t * .32, t * .256, '#f2f0ff', t * .345]].forEach(([H, r, c, up]) => { const m = new THREE.Mesh(new THREE.ConeGeometry(r, H, 6), new THREE.MeshPhongMaterial({ color: c, flatShading: true, shininess: 0 })); m.position.set(x, t / 2 - 4 + up, z); S.add(m) }) }
+                {
+                    const list = [], fire = []; for (let z = 2; z > -240; z -= 8) { if (Math.abs(z + 28) < 5 || Math.abs(z + 10) < 3) continue;[-2.4, 2.4].forEach(i => { const x = px(z) + i, y = h(x, z); list.push([x, y + .8, z, .16, 1.6, .16, '#6b4532']); fire.push([x, y + 1.8, z]) }) } inst(list);
+                    const m = new THREE.InstancedMesh(cube, new THREE.MeshBasicMaterial({ color: '#ffb020' }), fire.length); fire.forEach(([x, y, z], i) => { o.position.set(x, y, z); o.scale.set(.3, .45, .3); o.updateMatrix(); m.setMatrixAt(i, o.matrix) }); m.frustumCulled = false; S.add(m); zoo.push(() => m.material.color.setHSL(.08 + Math.sin(T * 13) * .02, 1, .56 + Math.sin(T * 17) * .07))
+                }
+                {
+                    const z = -10, x = px(z), doors = [-1, 1].map(q => { const d = new THREE.Group; d.position.set(x + q * 3.8, py(z), z); S.add(d); for (let i = 0; i < 6; i++)block(-q * (.32 + i * .63), 2.3, 0, .6, 4.4, .25, i % 2 ? '#8a5a34' : '#7a4a28', d);[1, 3.6].forEach(y => block(-q * 1.9, y, .17, 3.7, .3, .12, '#3a2a20', d)); block(-q * 3.4, 2.3, .25, .25, .25, .2, '#ffd166', d); return d });
+                    let open = 0; zoo.push(() => { open += ((Math.abs(p.z - z) < 9 && Math.abs(p.x - x) < 6 ? 1 : 0) - open) * .08; doors.forEach((d, i) => d.rotation.y = (i ? -1 : 1) * open * 1.6) })
+                }
+                {
+                    const x = px(-3) - 5.2, z = -3, car = beast([[0, .85, 0, 2.2, .8, 3.8, '#0b0b0e'], [0, 1.6, .35, 2.05, .7, 2.2, '#46597a'], [0, 2.02, .4, 2.15, .16, 2.1, '#0b0b0e'], [0, .55, -1.95, 2.1, .3, .15, '#111'], [0, .9, -1.92, 1, .35, .06, '#222'], [-.75, 1.05, -1.93, .45, .22, .06, '#fff6c8'], [.75, 1.05, -1.93, .45, .22, .06, '#fff6c8'], [-.75, 1.05, 1.93, .4, .25, .06, '#e0303a'], [.75, 1.05, 1.93, .4, .25, .06, '#e0303a'], ...[[-1.1, -1.25], [1.1, -1.25], [-1.1, 1.25], [1.1, 1.25]].map(([a, b]) => [a, .45, b, .35, .9, .9, '#0d0d12'])]);
+                    car.position.set(x, h(x, z), z); car.rotation.y = -.5; solids.push([x, z, 2])
+                }
+                const orb = new THREE.Mesh(new THREE.SphereGeometry(7, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffe9a8', fog: false })); S.add(orb);
+                zoo.push(() => orb.position.set(p.x + 45, p.y + 48 - THREE.MathUtils.clamp(-p.z / 238, 0, 1) * 34, p.z - 160));
+                const person = (x, y, z) => [[-.18, .35, 0, .3, .7, .3, '#2b2430'], [.18, .35, 0, .3, .7, .3, '#2b2430'], [0, 1.2, 0, .8, 1.05, .5, x], [0, 2.05, 0, .65, .65, .65, y], [0, 2.45, 0, ...z], [-.14, 2.1, -.34, .1, .1, .04, '#111'], [.14, 2.1, -.34, .1, .1, .04, '#111']];
+                [-88, -100, -113, -127, -139].forEach((z, i) => wander(beast(person(['#8a6f4d', '#4f7d5c', '#a0524f'][i % 3], '#d9a27c', [1.1, .14, 1.1, '#e8c66a'])), z, i % 2 ? 1 : -1, 3.4, .35, 0));
+                [-48, -66, -190].forEach((z, i) => wander(beast([...person('#3b3f4a', '#9aa89a', [.75, .3, .75, '#1d1f26']), [0, 1.3, -.27, .82, .14, .04, '#b3262e']]), z, i % 2 ? 1 : -1, 6, .3, 0));
+                for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(1.2 + i * 1.1, .3, 6, 12 + i * 6), new THREE.MeshBasicMaterial()); r.position.set(px(-84) + 12, py(-84) + 6, -85); S.add(r); zoo.push(() => { r.rotation.z = T * (i % 2 ? -.8 : .8); r.material.color.setHSL((i * .3 + Math.floor(T * 3) * .13) % 1, .9, .6) }) }
+                block(px(-84) + 12, 2, -85.3, .6, 4, .6, '#6b4532');
+                const horse = beast([[0, 1.25, 0, .8, .8, 1.8, '#8b5a34'], [0, 1.85, -.85, .45, .9, .45, '#8b5a34'], [0, 2.3, -1.15, .45, .45, .75, '#8b5a34'], [0, 1.95, -.6, .15, .9, .25, '#221710'], [0, 1.3, 1, .2, .8, .2, '#221710'], [0, 1.72, .1, .86, .16, .8, '#2f6bff']]), hoofs = [[-.28, -.65], [.28, -.65], [-.28, .65], [.28, .65]].map(([x, z]) => block(x, .45, z, .24, .9, .24, '#6e4426', horse)), stable = { name: 'Horse', btn: 'Ride the horse', game: 'horse' }; spots.push(stable);
+                function tie(x, z) { stable.x = x; stable.z = z; horse.position.set(x, h(x, z), z); hoofs.forEach(l => l.rotation.x = 0) } tie(px(-20) + 3.4, -20);
+                const desk = beast([[0, .95, 0, 1.9, .12, .9, '#8a5a34'], [-.85, .45, 0, .12, .9, .8, '#5c3c24'], [.85, .45, 0, .12, .9, .8, '#5c3c24'], [0, 1.04, .1, .85, .06, .5, '#9aa3b8'], [0, .28, 1.15, .7, .55, .6, '#4a4670']]); desk.position.set(0, 0, 4.9);
+                const scr = document.createElement('canvas'); scr.width = 256; scr.height = 160; const sg = scr.getContext('2d'), scrTex = new THREE.CanvasTexture(scr), lap = new THREE.Mesh(new THREE.PlaneGeometry(.85, .55), new THREE.MeshBasicMaterial({ map: scrTex })); lap.position.set(0, 1.36, -.15); desk.add(lap);
+                const src = ['const world = new World();', 'world.add(iNFinityC);', 'if (idea) {', '  build(idea);', '}', '// E = mc²', 'deploy(world);'].join('\n'); let shown = -1;
+                function code() {
+                    desk.visible = coding; if (!coding) return; const n = Math.floor(T * 14) % (src.length + 20); if (n != shown) { shown = n; sg.fillStyle = '#0e1020'; sg.fillRect(0, 0, 256, 160); sg.fillStyle = '#7be0d0'; sg.font = '16px monospace'; (src.slice(0, n) + '▌').split('\n').forEach((l, i) => sg.fillText(l, 10, 24 + i * 21)); scrTex.needsUpdate = true }
+                    me.position.set(p.x, p.y - .35, p.z); me.rotation.y = 0; body.position.y = 0; legs.forEach(l => l.rotation.x = 1.5); arms.forEach((a, i) => { a.rotation.x = 1 + Math.sin(T * 16 + i * 3) * .12; a.rotation.z = 0 })
+                }
+                const clouds = []; for (let i = 0; i < 22; i++)clouds.push(block((rnd(i, 7) - .5) * 120, 28 + rnd(i, 8) * 8, -rnd(i, 9) * 270, 8 + rnd(i, 4) * 8, 1.5, 5, '#f4eefe')); clouds.forEach(c => c.castShadow = false);
+                const n = touch ? 150 : 500, dust = new Float32Array(n * 3).map((_, i) => (rnd(i, 5) - .5) * (i % 3 == 1 ? 12 : 50)), dg = new THREE.BufferGeometry; dg.setAttribute('position', new THREE.BufferAttribute(dust, 3)); const motes = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xffe6a8, size: .09 })); S.add(motes);
+                const me = new THREE.Group, body = new THREE.Group; me.add(body); S.add(me);
+                function limb(x, y, w, t, c, tip) { const g = new THREE.Group; g.position.set(x, y, 0); block(0, -t / 2, 0, w, t, w, c, g); block(0, -t + .1, 0, w + .02, .22, w + .02, tip, g); body.add(g); return g }
+                const legs = [limb(-.22, .9, .38, .9, '#0d0d12', '#2f6bff'), limb(.22, .9, .38, .9, '#0d0d12', '#2f6bff')], arms = [limb(-.6, 1.9, .3, .9, '#7b3fe4', '#e8b48c'), limb(.6, 1.9, .3, .9, '#7b3fe4', '#e8b48c')];
+                block(0, 1.45, 0, .85, 1.1, .5, '#14141c', body); block(0, 1.62, .27, .87, .18, .05, '#2f6bff', body); block(0, 1.36, .27, .87, .18, .05, '#7b3fe4', body); block(0, 2.4, 0, .75, .75, .75, '#e8b48c', body); block(0, 2.75, .05, .83, .25, .85, '#1b1426', body); block(0, 2.45, .36, .83, .6, .12, '#1b1426', body);[-.18, .18].forEach(x => block(x, 2.42, -.39, .12, .12, .05, '#1b1426', body));
+                let ac, wind, river;
+                $('snd').onclick = () => {
+                    try {
+                        if (!ac) {
+                            ac = new (window.AudioContext || webkitAudioContext); const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0); d.forEach((_, i) => d[i] = Math.random() * 2 - 1);
+                            const mk = f => { const s = ac.createBufferSource(), l = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; l.frequency.value = f; g.gain.value = 0; s.connect(l).connect(g).connect(ac.destination); s.start(); return g }; wind = mk(350); river = mk(1600); wind.gain.value = .08; $('snd').textContent = 'Sound on'
+                        } else if (ac.state == 'running') { ac.suspend(); $('snd').textContent = 'Sound off' } else { ac.resume(); $('snd').textContent = 'Sound on' }
+                    } catch (e) { $('snd').textContent = 'No audio' }
+                };
+                function beep(f, v, t) { if (!ac || ac.state != 'running') return; const s = ac.createOscillator(), g = ac.createGain(); s.frequency.value = f; g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t); s.connect(g).connect(ac.destination); s.start(); s.stop(ac.currentTime + t) }
+                let p, vy, q, speed, yaw, cy, air, near, paused = true, phase = 0, land = 0, T = 0, last = 0, jx = 0, jy = 0; const keys = {};
+                function reset() { coding = true; mounted = false; tie(px(-20) + 3.4, -20); suck = 0; me.scale.setScalar(1); dog.scale.setScalar(1); $('warp').style.opacity = 0; p = new THREE.Vector3(0, 0, 6); vy = q = speed = yaw = cy = 0; air = false } reset();
+                function jump() { if (!air && !paused) { vy = 9; air = true; beep(330, .08, .2) } }
+                function show(t, b, html) { paused = true; q = 0; $('pt').textContent = t; $('pb').textContent = b; $('pl').innerHTML = html || ''; $('panel').hidden = false; $('close').focus() }
+                function interact(tap) {
+                    if (paused) return;
+                    if (mounted && tap !== 1) { mounted = false; tie(p.x, p.z); return } if (ride) { ride = false; park(); return } if (!near) return; beep(660, .1, .4);
+                    if (near.game == 'horse') { mounted = true; unlock('Horse rider'); return }
+                    if (near.game == 'cart') { if (mounted) { mounted = false; tie(p.x, p.z) } ride = true; q = 0; p.z = -134; unlock('Cart rider'); return }
+                    if (near.game == 'wave') { wave = 2; unlock('Friendly hello'); return }
+                    const u = near.url; let h2 = near.img ? `<img src="${near.img}" alt="${near.name}" style="max-width:100%" onerror="this.remove()"><br>` : '';
+                    if (u) h2 += `<a class="b" target="_blank" rel="noopener" href="${u}">${near.urlText}</a>`;
+                    if (near.game == 'rps' && !u) h2 += '<div><button data-r="0">Rock</button><button data-r="1">Paper</button><button data-r="2">Scissors</button></div><p id="out"></p>';
+                    if (near.game == 'dice' && !u) h2 += '<div><button data-d="1">Roll</button></div><p id="out"></p>';
+                    show(near.name, near.body, h2)
+                }
+                $('pl').onclick = e => { const d = e.target.dataset, r = n => Math.random() * n | 0; if (d.r) { const c = r(3), w = (d.r - c + 3) % 3; $('out').textContent = 'I chose ' + ['rock', 'paper', 'scissors'][c] + '. ' + ['Draw.', 'You win!', 'I win.'][w]; if (w == 1) unlock('Game winner') } if (d.d) { $('out').textContent = 'You rolled ' + (1 + r(6)) + ' and ' + (1 + r(6)) + '.'; unlock('Dice roller') } };
+                $('close').onclick = () => { $('panel').hidden = true; paused = false };
+                $('pause').onclick = () => { show('Paused', 'Scroll or swipe up to follow the path. WASD or arrows to roam, Shift to run, Space to jump, E to interact, drag sideways to look around.', '<p>Achievements ' + got.size + '/' + AWARDS.length + ': ' + AWARDS.map(a => (got.has(a) ? '✅ ' : '🔒 ') + a).join(', ') + '</p><button id="re">Restart journey</button>'); $('re').onclick = () => { reset(); ride = false; park(); $('close').onclick() } };
+                $('act').onclick = interact; $('jump').onpointerdown = jump;
+                onkeydown = e => { keys[e.code] = 1; if (e.code == 'Space') { e.preventDefault(); jump() } if (e.code == 'KeyE') interact(); if (e.code == 'Escape') paused ? $('close').onclick() : $('pause').onclick() };
+                onkeyup = e => keys[e.code] = 0; onblur = () => { for (const k in keys) keys[k] = 0 };
+                const push = d => { if (!paused) q = THREE.MathUtils.clamp(q + d, touch ? -34 : -18, touch ? 34 : 18) };
+                addEventListener('wheel', e => { if (paused) return; e.preventDefault(); push(e.deltaY * (e.deltaMode ? .4 : .025)) }, { passive: false });
+                let drag; const cv = R.domElement; let down; cv.onpointerdown = e => { down = [e.clientX, e.clientY]; drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId) };
+                cv.onpointermove = e => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = [e.clientX, e.clientY]; if (Math.abs(dx) > Math.abs(dy)) cy -= dx * .006; else if (e.pointerType == 'touch') push(-dy * .14) };
+                cv.onpointercancel = () => drag = null; cv.onpointerup = e => {
+                    drag = null; if (paused || ride || suck || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) return;
+                    const ray = new THREE.Raycaster; ray.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, C); const hit = ray.intersectObjects(taps)[0]; if (hit && hit.distance < 30) { near = hit.object.userData; interact(1) }
+                };
+                const J = $('joy'); J.onpointermove = J.onpointerdown = e => { if (e.type == 'pointerdown') J.setPointerCapture(e.pointerId); if (!J.hasPointerCapture(e.pointerId)) return; const r = J.getBoundingClientRect(); let x = (e.clientX - r.left - 55) / 45, y = (e.clientY - r.top - 55) / 45; const l = Math.max(1, Math.hypot(x, y)); jx = x / l; jy = y / l; $('knob').style.transform = `translate(${jx * 33}px,${jy * 33}px)` };
+                J.onpointerup = J.onpointercancel = () => { jx = jy = 0; $('knob').style.transform = '' };
+                const free = (x, z) => Math.abs(x) < 42 && z < 22 && z > -262 && h(x, z) > -1 && h(x, z) - p.y < 1.3 && !solids.some(s => Math.hypot(x - s[0], z - s[1]) < s[2]);
+                function update(dt) {
+                    if (coding) { if (Math.abs(q) > .2 || jy || ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].some(k => keys[k])) coding = false; else return }
+                    if (!suck && p.z < -242) { if (mounted) { mounted = false; tie(p.x, p.z) } suck = .001; ride = false; q = 0; beep(60, .3, 3) }
+                    if (suck) {
+                        suck += dt; const k = Math.min(1, dt * (.4 + suck)), a = suck * 7, rad = Math.max(0, 1 - suck / 3.5) * 3;
+                        p.lerp(new THREE.Vector3(hole.position.x + Math.cos(a) * rad, hole.position.y - 1, hole.position.z + Math.sin(a) * rad), k); me.position.copy(p); me.rotation.set(a * .4, a, a * .6); me.scale.setScalar(Math.max(.05, 1 - suck / 4)); dog.scale.copy(me.scale);
+                        $('warp').style.opacity = Math.max(0, (suck - 2.6) / 1.2);
+                        if (suck > 4.2) { reset(); me.rotation.set(0, 0, 0); park(); dog.position.set(1, 0, 7); cam.set(0, 6, 16); unlock('Black hole traveler') } return
+                    }
+                    if (ride) { p.z -= 13 * dt; p.x = px(p.z); p.y = h(p.x, p.z) + .35; yaw = Math.atan2(px(p.z) - px(p.z - 1), 1); cy *= 1 - dt * 2; q = vy = speed = 0; air = false; legs.forEach(m => m.rotation.x = 1.5); arms.forEach(m => m.rotation.x = .8); me.position.copy(p); me.rotation.y = yaw; cart.position.set(p.x, p.y - .35, p.z); cart.rotation.y = yaw; if (p.z <= -206) { ride = false; park() } return }
+                    let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - jy, r = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + jx, dx = 0, dz = 0, want = 0, back = false;
+                    if (Math.hypot(f, r) > .1) { q = 0; dx = -Math.sin(cy) * f + Math.cos(cy) * r; dz = -Math.cos(cy) * f - Math.sin(cy) * r; want = (keys.ShiftLeft || keys.ShiftRight ? 10 : 5.5) * Math.min(1, Math.hypot(f, r)) }
+                    else if (Math.abs(q) > .2) { back = q < 0; const s = Math.sign(q), az = p.z - s * 3; dx = px(az) - p.x; dz = az - p.z; want = touch ? Math.min(16, 4 + Math.abs(q) * .9) : Math.min(10, 2 + Math.abs(q) * .7); cy *= 1 - dt * 2 }
+                    if (mounted) want *= 1.7;
+                    speed += (want - speed) * Math.min(1, dt * 7); const l = Math.hypot(dx, dz);
+                    if (l) {
+                        dx /= l; dz /= l; const step = speed * dt, nx = p.x + dx * step, nz = p.z + dz * step; let moved = false;
+                        if (free(nx, p.z)) { p.x = nx; moved = true } if (free(p.x, nz)) { p.z = nz; moved = true }
+                        if (q) q = moved ? q - Math.sign(q) * Math.min(Math.abs(q), step) : 0;
+                        const t = back ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz); yaw += Math.atan2(Math.sin(t - yaw), Math.cos(t - yaw)) * Math.min(1, dt * 10)
+                    } else speed = 0;
+                    const g = h(p.x, p.z); vy -= 24 * dt; p.y += vy * dt;
+                    if (p.y <= g) { if (air && vy < -5) { land = .2; beep(90, .15, .15) } p.y = g; vy = 0; air = false } else if (!air && p.y - g < 1.1) { p.y = g; vy = 0 } else if (p.y - g > 1.1) air = true;
+                    const before = Math.floor(phase / Math.PI); phase += speed * dt * (back ? -1.7 : 1.7); if (speed > 1 && !air && Math.floor(phase / Math.PI) != before) beep(70 + Math.random() * 30, .07, .08);
+                    const a = Math.min(1, speed / 5) * (speed > 7 ? 1.1 : .7), sw = Math.sin(phase) * a;
+                    legs.forEach((m, i) => m.rotation.x = air ? (i ? -.5 : .7) : i ? -sw : sw); arms.forEach((m, i) => { m.rotation.x = air ? -2.4 : i ? sw : -sw; m.rotation.z = (i ? 1 : -1) * (.05 + Math.sin(T * 2) * .03) });
+                    land = Math.max(0, land - dt); body.scale.y = 1 - land; body.rotation.x = speed > 7 ? -.15 : 0; body.position.y = air ? 0 : Math.abs(Math.sin(phase)) * a * .12 + Math.sin(T * 2) * .02;
+                    if (wave > 0) { wave -= dt; arms[1].rotation.x = 0; arms[1].rotation.z = 2.6 + Math.sin(T * 12) * .3 }
+                    me.position.copy(p); me.rotation.y = yaw;
+                    if (mounted) { me.position.y += 1.15; legs.forEach(m => m.rotation.x = 1.3); horse.position.copy(p); horse.rotation.y = yaw; hoofs.forEach((l, i) => l.rotation.x = speed > .5 ? Math.sin(phase + (i % 3 ? 3 : 0)) * .6 : 0) }
+                }
+                const pal = new THREE.Group; S.add(pal); pal.position.set(-1, 0, 9);
+                const palLegs = [-.22, .22].map(x => { const g = new THREE.Group; g.position.set(x, .9, 0); pal.add(g); block(0, -.45, 0, .38, .9, .38, '#1d1d28', g); return g });
+                block(0, 1.45, 0, .85, 1.1, .5, '#7b2fbe', pal);[-.58, .58].forEach(x => block(x, 1.45, 0, .28, 1, .28, '#5a1f91', pal)); block(0, 2.38, 0, .72, .72, .72, '#d9a27c', pal); block(0, 2.42, -.38, .6, .14, .05, '#00f0ff', pal);
+                block(0, 2.82, 0, .78, .18, .78, '#ffd166', pal);[-.3, 0, .3].forEach(x => block(x, 3.02, -.3, .14, .24, .14, '#ffd166', pal));
+                const tag = label('CYBER KING', 0, 3.7, 0); pal.add(tag); tag.scale.set(2.4, .45, 1);
+                const bx = px(-10) + 2.7, bz = -8; solids.push([bx, bz, .7]); pal.position.set(bx, h(bx, bz), bz);
+                function buddy() { const dx = p.x - bx, dz = p.z - bz; pal.rotation.y = Math.atan2(-dx, -dz); pal.position.y = h(bx, bz) + (Math.hypot(dx, dz) < 6 ? Math.abs(Math.sin(T * 5)) * .25 : 0) }
+                function pup(dt) {
+                    buddy(dt); const t = new THREE.Vector3(p.x + Math.sin(yaw) * 1.6 + Math.cos(yaw) * 1.2, 0, p.z + Math.cos(yaw) * 1.6 - Math.sin(yaw) * 1.2); t.y = h(t.x, t.z); if (t.y < -1) t.set(p.x, p.y, p.z + 1);
+                    const dx = t.x - dog.position.x, dz = t.z - dog.position.z, d = Math.hypot(dx, dz); if (ride) { dog.position.set(p.x, p.y + .1, p.z + .5); dog.rotation.y = yaw } else if (suck) { dog.position.lerp(p, Math.min(1, dt * 3)); dog.rotation.y += dt * 8 } else { dog.position.lerp(t, d > 12 ? 1 : Math.min(1, dt * 4)); dog.rotation.y = d > .3 ? Math.atan2(-dx, -dz) : yaw }
+                    paws.forEach((l, i) => l.rotation.x = d > .3 && !ride ? Math.sin(T * 14 + (i % 3 ? 3 : 0)) * .6 : 0); tail.rotation.y = Math.sin(T * 10) * .6; if (wave > 0) dog.position.y += Math.abs(Math.sin(T * 8)) * .5
+                }
+                const day = new THREE.Color('#8fc7ee'), eve = new THREE.Color('#6b4a86'), cam = new THREE.Vector3(0, 14, 30);
+                function loop(ms) {
+                    requestAnimationFrame(loop); const dt = Math.min(.05, (ms - last) / 1000); last = ms; T += dt; if (!paused) { update(dt); pup(dt);[[0, 'First steps'], [-35, 'Forest explorer'], [-88, 'Village visitor'], [-172, 'Mountain climber'], [-226, 'Journey complete']].forEach(([z, a]) => { if (p.z < z) unlock(a) }) }
+                    const prog = THREE.MathUtils.clamp((6 - p.z) / 238, 0, 1); S.background.copy(day).lerp(eve, prog); S.fog.color.copy(S.background); sun.color.setHSL(.1 - .06 * prog, .9, .85 - .2 * prog);
+                    sun.position.set(p.x + 15, p.y + 25 - 14 * prog, p.z + 10); sun.target.position.copy(p);
+                    code(); const ang = coding ? .4 : cy, far = coding ? (C.aspect < 1 ? 8 : 6.5) : C.aspect < 1 ? 12 : 9; cam.lerp(new THREE.Vector3(p.x + Math.sin(ang) * far, p.y + (coding ? 3.7 : 5), p.z + Math.cos(ang) * far), 1 - Math.exp(-4 * dt)); C.position.copy(cam); C.lookAt(p.x, p.y + 2, p.z - Math.cos(cy) * 2);
+                    const a = water.geometry.attributes.position; for (let i = 0; i < a.count; i++)a.setZ(i, Math.sin(a.getX(i) * .8 + T * 2) * .12 + Math.cos(a.getY(i) + T * 1.5) * .08); a.needsUpdate = true;
+                    rings.forEach((r, i) => r.rotation.z += dt * (2.4 - i * .45) * (suck ? 3 : 1)); zoo.forEach(f => f()); spin.forEach((m, i) => { m.rotation.y = T + i; m.rotation.x = T * .5 }); clouds.forEach(c => { c.position.x += dt; if (c.position.x > 70) c.position.x = -70 });
+                    motes.position.set(p.x + Math.sin(T * .3), p.y + 6 + Math.sin(T * .5), p.z);
+                    const dist = a => Math.hypot(p.x - a.x, p.z - a.z); near = spots.filter(a => dist(a) < 7).sort((a, b) => dist(a) - dist(b))[0]; $('act').hidden = paused || suck > 0 || !(near || ride); $('act').hidden = paused || suck > 0 || !(near || ride || mounted); $('act').textContent = ride ? 'Get off the cart' : mounted ? 'Get off the horse' : near ? (near.btn || near.name) + (touch ? '' : ' (E)') : '';
+                    portal.material.opacity = near && near.z == ez ? .9 : .45 + Math.sin(T * 2) * .15;
+                    $('loc').textContent = p.z > -32 ? 'Spawn Valley' : p.z > -80 ? 'The Forest' : p.z > -142 ? 'Creative Village' : p.z > -208 ? 'Mountain Observatory' : 'Final Destination';
+                    $('bar').style.width = prog * 100 + '%'; if (river) river.gain.value = Math.max(0, .12 - Math.abs(p.z + 28) * .005); R.render(S, C)
+                }
+                requestAnimationFrame(loop);
+                $('go').textContent = 'Enter the world'; $('go').disabled = false; $('go').onclick = () => { $('intro').hidden = true; $('hud').hidden = false; paused = false; $('go').blur(); $('snd').onclick() };
+            })();
+    </script>
+</body>
+
+</html>
